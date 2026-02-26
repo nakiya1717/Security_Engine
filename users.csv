@@ -1,0 +1,13 @@
+username,department,risk_score
+alice,engineering,10
+bob,sales,20
+charlie,finance,85
+dave,hr,90
+eve,it,5
+frank,engineering,82
+grace,sales,95
+heidi,finance,15
+ivan,it,30
+judy,hr,25
+mallory,engineering,88
+trent,sales,50

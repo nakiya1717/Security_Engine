@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Analytics Engine</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/index.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h2>SecEngine</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-item" data-target="incidents">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                    Incidents
+                </a>
+                <a href="#" class="nav-item" data-target="alerts">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                        </path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    Alerts
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1 id="page-title">Dashboard Overview</h1>
+                    <p class="subtitle">Real-time security analytics and threat detection</p>
+                </div>
+                <div class="header-actions">
+                    <button id="refresh-btn" class="btn btn-primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 2v6h-6"></path>
+                            <path d="M3 12a9 9 0 1 0 2.13-5.88L2 12"></path>
+                        </svg>
+                        Refresh Data
+                    </button>
+                </div>
+            </header>
+
+            <!-- Loading overlay -->
+            <div id="loading" class="loading-overlay hidden">
+                <div class="spinner"></div>
+            </div>
+
+            <!-- Views -->
+            <div class="view-container">
+
+                <!-- Dashboard View -->
+                <div id="view-dashboard" class="view active">
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon blue">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                                </svg>
+                            </div>
+                            <div class="metric-info">
+                                <h3>Total Events (24h)</h3>
+                                <p class="metric-value" id="val-total-events">--</p>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon orange">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path
+                                        d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div class="metric-info">
+                                <h3>Total Alerts</h3>
+                                <p class="metric-value" id="val-total-alerts">--</p>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon red">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                </svg>
+                            </div>
+                            <div class="metric-info">
+                                <h3>Open Incidents</h3>
+                                <p class="metric-value" id="val-open-incidents">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-columns">
+                        <!-- Left Col -->
+                        <div class="panel col-left">
+                            <div class="panel-header">
+                                <h2>Alerts by Rule</h2>
+                            </div>
+                            <div class="panel-body">
+                                <div class="chart-container" id="alerts-rule-chart">
+                                    <!-- Dynamic bars inject here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Col -->
+                        <div class="panel col-right">
+                            <div class="panel-header">
+                                <h2>Top Risky Users</h2>
+                            </div>
+                            <div class="panel-body">
+                                <ul class="user-list" id="top-users-list">
+                                    <!-- Dynamic users inject here -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Incidents View -->
+                <div id="view-incidents" class="view hidden">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>Aggregated Incidents</h2>
+                            <div class="filters">
+                                <input type="number" id="incident-score-filter" placeholder="Min. Risk Score"
+                                    class="input-field">
+                                <button id="filter-incidents-btn" class="btn btn-secondary">Filter</button>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Incident ID</th>
+                                        <th>Status</th>
+                                        <th>Risk Score</th>
+                                        <th>Alert Count</th>
+                                        <th>Created At</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="incidents-table-body">
+                                    <!-- Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination">
+                            <button id="prev-incidents" class="btn btn-secondary">Prev</button>
+                            <span id="page-incidents">Page 1</span>
+                            <button id="next-incidents" class="btn btn-secondary">Next</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts View -->
+                <div id="view-alerts" class="view hidden">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>Raw Alerts</h2>
+                            <div class="filters">
+                                <select id="alert-severity-filter" class="input-field">
+                                    <option value="">All Severities</option>
+                                    <option value="Critical">Critical</option>
+                                    <option value="High">High</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                                <button id="filter-alerts-btn" class="btn btn-secondary">Filter</button>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Rule Name</th>
+                                        <th>Severity</th>
+                                        <th>User</th>
+                                        <th>Source IP</th>
+                                        <th>First Seen</th>
+                                        <th>Aggregated Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="alerts-table-body">
+                                    <!-- Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination">
+                            <button id="prev-alerts" class="btn btn-secondary">Prev</button>
+                            <span id="page-alerts">Page 1</span>
+                            <button id="next-alerts" class="btn btn-secondary">Next</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="json-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Raw JSON Details</h2>
+                <button id="close-modal" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <pre id="json-display"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main JS -->
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
