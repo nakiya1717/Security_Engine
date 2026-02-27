@@ -21,7 +21,7 @@ def generate_alerts(conn, rule_name, severity, rows):
             row["first_seen"],
             row["last_seen"],
             row.get("event_count", 0),
-            None # incident_id initialised as None
+            None 
         ))
     
     if alerts_to_insert:

@@ -63,16 +63,15 @@ def generate_data():
     add_event("judy", "198.51.100.4", "10.0.0.2", "login_success", "success", "CA", "server-2", 200)
     add_event("judy", "203.0.113.12", "10.0.0.5", "login_success", "success", "BR", "server-1", 650)  
     
-    # 4. Rule 3: High-Risk User Activity (>80 risk score AND Multiple failed logins) -> charlie, frank, mallory
+    # 4. Rule 3: High-Risk User Activity (>80 risk score AND Multiple failed logins)
     for i in range(3): add_event("charlie", "192.168.1.20", "10.0.0.10", "login_failed", "failure", "CA", "server-3", 1000 + i * 15)
     for i in range(3): add_event("frank", "192.168.1.21", "10.0.0.10", "login_failed", "failure", "FR", "server-4", 1100 + i * 15)
     for i in range(3): add_event("mallory", "192.168.1.22", "10.0.0.10", "login_failed", "failure", "US", "server-5", 1200 + i * 15)
         
-    # 5. Rule 3: High-Risk User Activity (>80 risk score AND access >3 unique hosts in 10 mins) -> dave, grace
+    # 5. Rule 3: High-Risk User Activity (>80 risk score AND access >3 unique hosts in 10 mins)
     for i in range(4): add_event("dave", "192.168.1.50", f"10.0.0.{100+i}", "api_access", "success", "AU", f"server-{100+i}", 2000 + i * 60)
     for i in range(4): add_event("grace", "192.168.1.51", f"10.0.0.{110+i}", "api_access", "success", "US", f"server-{110+i}", 2100 + i * 60)
 
-    # Sort events chronologically to simulate real log stream
     events.sort(key=lambda x: x["timestamp"])
 
     events_path = os.path.join(base_dir, "events.json")

@@ -11,7 +11,6 @@ def get_db_connection():
 
 def init_db():
     with get_db_connection() as conn:
-        # Create users table
         conn.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 username TEXT PRIMARY KEY,
@@ -20,7 +19,6 @@ def init_db():
             )
         """)
         
-        # Create events table
         conn.execute("""
             CREATE TABLE IF NOT EXISTS events (
                 event_id TEXT PRIMARY KEY,
@@ -35,7 +33,6 @@ def init_db():
             )
         """)
         
-        # Alerts table
         conn.execute("""
             CREATE TABLE IF NOT EXISTS alerts (
                 alert_id TEXT PRIMARY KEY,
@@ -50,7 +47,6 @@ def init_db():
             )
         """)
         
-        # Incidents table
         conn.execute("""
             CREATE TABLE IF NOT EXISTS incidents (
                 incident_id TEXT PRIMARY KEY,
@@ -61,7 +57,6 @@ def init_db():
             )
         """)
 
-        # Indexes for optimization
         conn.execute("CREATE INDEX IF NOT EXISTS idx_events_user_time ON events(user, timestamp)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_events_src_ip_time ON events(source_ip, timestamp)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_events_type_status ON events(event_type, status)")
