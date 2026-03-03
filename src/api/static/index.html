@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Security Analytics Engine</title>
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/index.css">
 </head>
@@ -44,6 +43,15 @@
                     </svg>
                     Alerts
                 </a>
+                <!-- Add Data Nav -->
+                <a href="#" class="nav-item nav-item-add" data-target="add-data">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    Add Data
+                </a>
             </nav>
         </aside>
 
@@ -70,6 +78,9 @@
                 <div class="spinner"></div>
             </div>
 
+            <!-- Toast Notification -->
+            <div id="toast" class="toast hidden"></div>
+
             <!-- Views -->
             <div class="view-container">
 
@@ -83,7 +94,7 @@
                                 </svg>
                             </div>
                             <div class="metric-info">
-                                <h3>Total Events (24h)</h3>
+                                <h3>Total Events</h3>
                                 <p class="metric-value" id="val-total-events">--</p>
                             </div>
                         </div>
@@ -215,6 +226,222 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- ─── Add Data View ─────────────────────────────────── -->
+                <div id="view-add-data" class="view hidden">
+                    <div class="panel add-data-panel">
+                        <div class="panel-header">
+                            <h2>➕ Inject Data into PostgreSQL</h2>
+                            <p class="subtitle">Fill the form below and submit to insert directly into the database.</p>
+                        </div>
+
+                        <!-- Tab Bar -->
+                        <div class="tab-bar">
+                            <button class="tab-btn active" data-tab="tab-event">🔵 Event</button>
+                            <button class="tab-btn" data-tab="tab-alert">🟠 Alert</button>
+                            <button class="tab-btn" data-tab="tab-incident">🔴 Incident</button>
+                            <button class="tab-btn" data-tab="tab-user">👤 User</button>
+                        </div>
+
+                        <!-- Tab: Event -->
+                        <div id="tab-event" class="tab-content active">
+                            <form id="form-event" class="inject-form">
+                                <div class="form-header-actions">
+                                    <button type="button" class="btn btn-secondary btn-randomize" data-target="event">🎲
+                                        Randomize Data</button>
+                                </div>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Event ID <span class="opt">(auto if blank)</span></label>
+                                        <input type="text" name="event_id" placeholder="evt-uuid-..."
+                                            class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Timestamp <span class="opt">(auto if blank)</span></label>
+                                        <input type="datetime-local" name="timestamp" class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>User *</label>
+                                        <input type="text" name="user" placeholder="john.doe" class="input-field"
+                                            required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Source IP *</label>
+                                        <input type="text" name="source_ip" placeholder="192.168.1.10"
+                                            class="input-field" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Destination IP</label>
+                                        <input type="text" name="destination_ip" placeholder="10.0.0.5"
+                                            class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Event Type *</label>
+                                        <select name="event_type" class="input-field" required>
+                                            <option value="">-- Select --</option>
+                                            <option>login</option>
+                                            <option>logout</option>
+                                            <option>file_access</option>
+                                            <option>network_scan</option>
+                                            <option>privilege_escalation</option>
+                                            <option>data_exfiltration</option>
+                                            <option>lateral_movement</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Status</label>
+                                        <select name="status" class="input-field">
+                                            <option value="success">success</option>
+                                            <option value="failure">failure</option>
+                                            <option value="blocked">blocked</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Geo</label>
+                                        <input type="text" name="geo" placeholder="US" class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Host</label>
+                                        <input type="text" name="host" placeholder="workstation-01" class="input-field">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-inject"> Insert Event</button>
+                            </form>
+                        </div>
+
+                        <!-- Tab: Alert -->
+                        <div id="tab-alert" class="tab-content hidden">
+                            <form id="form-alert" class="inject-form">
+                                <div class="form-header-actions">
+                                    <select id="alert-context-select" class="input-field context-select">
+                                        <option value="">-- Select Event Context --</option>
+                                    </select>
+                                    <button type="button" class="btn btn-secondary btn-randomize" data-target="alert">🎲
+                                        Randomize Data</button>
+                                </div>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Alert ID <span class="opt">(auto if blank)</span></label>
+                                        <input type="text" name="alert_id" placeholder="alrt-uuid-..."
+                                            class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Rule Name *</label>
+                                        <input type="text" name="rule_name" placeholder="Brute Force Detected"
+                                            class="input-field" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Severity *</label>
+                                        <select name="severity" class="input-field" required>
+                                            <option value="Critical">Critical</option>
+                                            <option value="High">High</option>
+                                            <option value="Medium" selected>Medium</option>
+                                            <option value="Low">Low</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>User *</label>
+                                        <input type="text" name="user" placeholder="john.doe" class="input-field"
+                                            required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Source IP</label>
+                                        <input type="text" name="source_ip" placeholder="192.168.1.10"
+                                            class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>First Seen <span class="opt">(auto if blank)</span></label>
+                                        <input type="datetime-local" name="first_seen" class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Last Seen <span class="opt">(= first seen if blank)</span></label>
+                                        <input type="datetime-local" name="last_seen" class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Event Count</label>
+                                        <input type="number" name="event_count" value="1" min="1" class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Incident ID <span class="opt">(optional)</span></label>
+                                        <input type="text" name="incident_id" placeholder="inc-uuid-..."
+                                            class="input-field">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-inject">Insert Alert</button>
+                            </form>
+                        </div>
+
+                        <!-- Tab: Incident -->
+                        <div id="tab-incident" class="tab-content hidden">
+                            <form id="form-incident" class="inject-form">
+                                <div class="form-header-actions">
+                                    <select id="incident-context-select" class="input-field context-select">
+                                        <option value="">-- Select Event Context --</option>
+                                    </select>
+                                    <button type="button" class="btn btn-secondary btn-randomize"
+                                        data-target="incident">🎲 Randomize Data</button>
+                                </div>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Incident ID <span class="opt">(auto if blank)</span></label>
+                                        <input type="text" name="incident_id" placeholder="inc-uuid-..."
+                                            class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Status *</label>
+                                        <select name="status" class="input-field" required>
+                                            <option value="open" selected>open</option>
+                                            <option value="investigating">investigating</option>
+                                            <option value="resolved">resolved</option>
+                                            <option value="closed">closed</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Risk Score (0–100) *</label>
+                                        <input type="number" name="risk_score" placeholder="75" min="0" max="100"
+                                            class="input-field" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Created At <span class="opt">(auto if blank)</span></label>
+                                        <input type="datetime-local" name="created_at" class="input-field">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-inject"> Insert Incident</button>
+                            </form>
+                        </div>
+
+                        <!-- Tab: User -->
+                        <div id="tab-user" class="tab-content hidden">
+                            <form id="form-user" class="inject-form">
+                                <div class="form-header-actions">
+                                    <button type="button" class="btn btn-secondary btn-randomize" data-target="user">🎲
+                                        Randomize Data</button>
+                                </div>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Username *</label>
+                                        <input type="text" name="username" placeholder="jane.smith" class="input-field"
+                                            required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Department</label>
+                                        <input type="text" name="department" placeholder="Engineering"
+                                            class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Risk Score (0–100)</label>
+                                        <input type="number" name="risk_score" placeholder="0" min="0" max="100"
+                                            class="input-field">
+                                    </div>
+                                </div>
+                                <p class="form-note"> If the username already exists, it will be updated.</p>
+                                <button type="submit" class="btn btn-inject"> Save User</button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+                <!-- ─── /Add Data View ─────────────────────────────── -->
 
             </div>
         </main>
